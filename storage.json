@@ -1,3 +1,15 @@
 {
-    
+  "student": {
+    "1": {
+      "name": "JACK",
+      "age": 18,
+      "course": "CSE"
+    },
+    "2": {
+      "name": "SHONTI",
+      "age": 19,
+      "course": "AI/ML"
+    }
+  },
+  "code_id": 3
 }
