@@ -114,8 +114,8 @@ del students[student_id]
 ## 👤 Author
 
 **MOHD DANISH ALAM**
-- GitHub: [@YOUR_USERNAME](https://github.com/mohddanishalam528-code)
-- LinkedIn: [Your LinkedIn](www.linkedin.com/in/mohd-danish-alam-5207b9243)
+- GitHub: [https://github.com/mohddanishalam528-code](https://github.com/mohddanishalam528-code)
+- LinkedIn: [www.linkedin.com/in/mohd-danish-alam-5207b9243](www.linkedin.com/in/mohd-danish-alam-5207b9243)
 
 ---
 
