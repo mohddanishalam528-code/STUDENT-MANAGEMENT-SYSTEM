@@ -1,6 +1,28 @@
+import json
+
 student = {}
 code_id = 1
 
+def load_json():
+    global student,code_id
+    try:
+        with open("storage.json","r") as f:
+            data = json.load(f)
+            student = data.get("student",{})
+            code_id = data.get("code_id",1)
+    except FileNotFoundError:
+        student = {}
+        code_id = 1
+
+
+
+def save_json():
+    with open("storage.json","w") as f:
+        json.dump({
+            "student" : student,
+            "code_id" :code_id
+        },f
+        )
 
 
 def add_student(name,age,course):
@@ -12,6 +34,7 @@ def add_student(name,age,course):
             "age" : age, 
             "course" : course
         }
+        save_json()
         return("ADDED SUCCESSFULLY ")
     except Exception as err:
         return(f"YOU HAVE AN ERROR AS {err}")
@@ -22,9 +45,12 @@ def remove_student(student_id):
         #student_id = int(input("WHAT IS YOUR STUDENT ID :- "))
         if student_id in student:
             del student[student_id]
-            return("REMOVED SUCCESSFULLY")
+            save_json()
+            return("REMOVED SUCCESSFULLY")   
+        
         else:
             return("NO RESULT FOUND")
+        
     except Exception as err:
         return(f"YOU HAVE AN ERROR AS {err}")
 
@@ -57,13 +83,14 @@ def update_student(student_id,new_name,new_age,new_course):
             student[student_id]["name"] = new_name
             student[student_id]["age"] = new_age
             student[student_id]["course"] = new_course
+            save_json()
             return "UPDATED SUCCESSFULLY"
         else:
             return("NOT FOUND ! ")
     except Exception as err:
         return(f"YOU HAVE AN ERROR AS {err}")
 
-
+load_json()
 
 
 while True:
