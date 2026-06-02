@@ -1,215 +1,355 @@
 import streamlit as st
-from main import (
-    add_student,
-    remove_student,
-    search_student,
-    display_student,
-    update_student,
-    load_json,
-    student,
-)
+import json
+import os
 
-# ── Page config ───────────────────────────────────────────────────────────────
+# ── Page config ──────────────────────────────────────────────────────────────
 st.set_page_config(
-    page_title="StudentBase",
+    page_title="Student Management System",
     page_icon="🎓",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# ── Load data from JSON on startup ────────────────────────────────────────────
-load_json()
-
 # ── Custom CSS ────────────────────────────────────────────────────────────────
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap');
 
-html, body, [class*="css"] { font-family: 'DM Sans', sans-serif; }
-h1, h2, h3 { font-family: 'Syne', sans-serif !important; }
-
-section[data-testid="stSidebar"] { background: #1a1a2e !important; }
-section[data-testid="stSidebar"] * { color: #f0f0f0 !important; }
-
-div[data-testid="metric-container"] {
-    background: #1a1a2e;
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 14px;
-    padding: 16px !important;
+html, body, [class*="css"] {
+    font-family: 'Syne', sans-serif;
 }
-div[data-testid="metric-container"] label {
-    color: #8892a4 !important;
-    font-size: 12px !important;
+
+/* Background */
+.stApp {
+    background: #0d0d0d;
+    color: #f0ece4;
+}
+
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background: #111111;
+    border-right: 1px solid #2a2a2a;
+}
+section[data-testid="stSidebar"] .stRadio label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    color: #aaa;
+    padding: 0.4rem 0;
+}
+
+/* Headings */
+h1 { font-family: 'Syne', sans-serif; font-weight: 800; color: #f0ece4 !important; }
+h2, h3 { font-family: 'Syne', sans-serif; font-weight: 600; color: #f0ece4 !important; }
+
+/* Cards */
+.card {
+    background: #191919;
+    border: 1px solid #2a2a2a;
+    border-radius: 12px;
+    padding: 1.4rem 1.6rem;
+    margin-bottom: 0.8rem;
+    transition: border-color 0.2s;
+}
+.card:hover { border-color: #e8c84a; }
+.card-id {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    color: #e8c84a;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    letter-spacing: 1px;
+    margin-bottom: 0.35rem;
 }
-div[data-testid="metric-container"] div[data-testid="stMetricValue"] {
-    font-family: 'Syne', sans-serif !important;
-    font-size: 2rem !important;
+.card-name { font-size: 1.15rem; font-weight: 600; color: #f0ece4; margin-bottom: 0.2rem; }
+.card-meta { font-family: 'Space Mono', monospace; font-size: 0.78rem; color: #777; }
+
+/* Stat boxes */
+.stat-box {
+    background: #191919;
+    border: 1px solid #2a2a2a;
+    border-radius: 10px;
+    padding: 1.2rem;
+    text-align: center;
+}
+.stat-number {
+    font-family: 'Space Mono', monospace;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #e8c84a;
+}
+.stat-label { font-size: 0.8rem; color: #777; margin-top: 0.2rem; }
+
+/* Accent button */
+.stButton > button {
+    background: #e8c84a !important;
+    color: #0d0d0d !important;
+    font-family: 'Space Mono', monospace !important;
+    font-size: 0.82rem !important;
     font-weight: 700 !important;
-}
-div.stButton > button {
-    background: #e94560 !important;
-    color: white !important;
     border: none !important;
-    border-radius: 10px !important;
-    font-weight: 500 !important;
-    padding: 8px 22px !important;
+    border-radius: 6px !important;
+    padding: 0.55rem 1.4rem !important;
+    letter-spacing: 0.06em !important;
+    transition: opacity 0.2s !important;
 }
-div.stButton > button:hover { background: #c73650 !important; }
+.stButton > button:hover { opacity: 0.85 !important; }
+
+/* Inputs */
+.stTextInput > div > div > input,
+.stNumberInput > div > div > input,
+.stSelectbox > div > div {
+    background: #191919 !important;
+    color: #f0ece4 !important;
+    border: 1px solid #2a2a2a !important;
+    border-radius: 6px !important;
+    font-family: 'Space Mono', monospace !important;
+    font-size: 0.85rem !important;
+}
+.stTextInput > div > div > input:focus,
+.stNumberInput > div > div > input:focus {
+    border-color: #e8c84a !important;
+    box-shadow: 0 0 0 2px rgba(232,200,74,0.15) !important;
+}
+
+/* Labels */
+label { color: #aaa !important; font-size: 0.82rem !important; font-family: 'Space Mono', monospace !important; }
+
+/* Success / error / info */
+.stSuccess { background: #0f2a18 !important; color: #4ade80 !important; border: 1px solid #16532d !important; }
+.stError   { background: #2a0f0f !important; color: #f87171 !important; border: 1px solid #7f1d1d !important; }
+.stInfo    { background: #111827 !important; color: #93c5fd !important; border: 1px solid #1e3a5f !important; }
+.stWarning { background: #1c1700 !important; color: #fde68a !important; border: 1px solid #713f12 !important; }
+
+/* Divider */
+hr { border-color: #2a2a2a !important; }
+
+/* Sidebar nav title */
+.nav-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    color: #555;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+}
 </style>
 """, unsafe_allow_html=True)
 
+# ── Storage helpers ───────────────────────────────────────────────────────────
+STORAGE_FILE = "storage.json"
+
+def load_data():
+    try:
+        with open(STORAGE_FILE, "r") as f:
+            data = json.load(f)
+            # JSON keys are strings; convert student IDs to int
+            raw = data.get("student", {})
+            students = {int(k): v for k, v in raw.items()}
+            code_id = data.get("code_id", 1)
+            return students, code_id
+    except FileNotFoundError:
+        return {}, 1
+
+def save_data(students, code_id):
+    with open(STORAGE_FILE, "w") as f:
+        json.dump({"student": students, "code_id": code_id}, f, indent=2)
+
+# ── Session state init ────────────────────────────────────────────────────────
+if "students" not in st.session_state:
+    st.session_state.students, st.session_state.code_id = load_data()
+
+def students(): return st.session_state.students
+def next_id():  return st.session_state.code_id
+
+def persist():
+    save_data(st.session_state.students, st.session_state.code_id)
+
 # ── Sidebar ───────────────────────────────────────────────────────────────────
-st.sidebar.markdown("""
-<div style='padding:10px 0 20px;'>
-  <div style='font-family:Syne,sans-serif;font-size:22px;font-weight:800;color:#f0f0f0;'>🎓 StudentBase</div>
-  <div style='font-size:11px;color:#8892a4;letter-spacing:1px;text-transform:uppercase;margin-top:4px;'>Management Portal</div>
-</div>
-<hr style='border-color:rgba(255,255,255,0.08);margin-bottom:16px;'>
-""", unsafe_allow_html=True)
+with st.sidebar:
+    st.markdown("## 🎓 SMS")
+    st.markdown("<div class='nav-title'>Navigation</div>", unsafe_allow_html=True)
+    page = st.radio(
+        "",
+        ["📊 Dashboard", "➕ Add Student", "🔍 Search Student",
+         "✏️ Update Student", "🗑️ Remove Student"],
+        label_visibility="collapsed",
+    )
+    st.markdown("---")
+    total = len(students())
+    st.markdown(f"<div class='stat-box'><div class='stat-number'>{total}</div><div class='stat-label'>Total Students</div></div>", unsafe_allow_html=True)
 
-page = st.sidebar.radio(
-    "Navigation",
-    ["📊 Dashboard", "➕ Add Student", "🔍 Search Student",
-     "✏️ Update Record", "🗑️ Remove Student"],
-    label_visibility="collapsed",
-)
+# ── Header ────────────────────────────────────────────────────────────────────
+st.markdown("# Student Management System")
+st.markdown("<p style='color:#666;font-family:Space Mono,monospace;font-size:0.8rem;margin-top:-0.8rem;'>Built with Python · JSON · Streamlit</p>", unsafe_allow_html=True)
+st.markdown("---")
 
-st.sidebar.markdown("""
-<hr style='border-color:rgba(255,255,255,0.08);margin-top:20px;'>
-<div style='display:flex;align-items:center;gap:10px;padding:8px 0;'>
-  <div style='width:34px;height:34px;background:linear-gradient(135deg,#e94560,#7c3aed);
-              border-radius:50%;display:flex;align-items:center;justify-content:center;
-              font-weight:700;font-size:13px;color:#fff;'>AD</div>
-  <div>
-    <div style='font-size:13px;font-weight:500;color:#f0f0f0;'>Admin</div>
-    <div style='font-size:11px;color:#8892a4;'>Super Admin</div>
-  </div>
-</div>
-""", unsafe_allow_html=True)
-
-
-# ═══════════════════════════════════════════════════════════════════════════════
+# ══════════════════════════════════════════════════════════════════════════════
 # PAGE: DASHBOARD
-# ═══════════════════════════════════════════════════════════════════════════════
+# ══════════════════════════════════════════════════════════════════════════════
 if page == "📊 Dashboard":
-    st.markdown("## 📊 Dashboard")
-    st.divider()
+    st.markdown("## All Students")
 
-    total          = len(student)
-    unique_courses = len(set(v["course"] for v in student.values())) if student else 0
-    avg_age        = round(sum(v["age"] for v in student.values()) / total) if student else 0
-    last_id        = max(student.keys()) if student else None
+    data = students()
 
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("🎓 Total Students", total)
-    c2.metric("📚 Unique Courses",  unique_courses)
-    c3.metric("🎂 Average Age",     avg_age if total else "—")
-    c4.metric("🪪 Last ID",         f"#{last_id}" if last_id else "—")
-
-    st.markdown("### All Students")
-    if student:
-        rows = [{"ID": k, "Name": v["name"], "Age": v["age"], "Course": v["course"]}
-                for k, v in student.items()]
-        st.dataframe(rows, use_container_width=True, hide_index=True)
+    if not data:
+        st.info("No students enrolled yet. Use **Add Student** to get started.")
     else:
-        st.info("No students enrolled yet.")
+        # Quick stats
+        courses = [v["course"] for v in data.values()]
+        unique_courses = len(set(courses))
+        ages = [v["age"] for v in data.values()]
+        avg_age = round(sum(ages) / len(ages), 1) if ages else 0
 
+        c1, c2, c3 = st.columns(3)
+        c1.markdown(f"<div class='stat-box'><div class='stat-number'>{len(data)}</div><div class='stat-label'>Enrolled Students</div></div>", unsafe_allow_html=True)
+        c2.markdown(f"<div class='stat-box'><div class='stat-number'>{unique_courses}</div><div class='stat-label'>Unique Courses</div></div>", unsafe_allow_html=True)
+        c3.markdown(f"<div class='stat-box'><div class='stat-number'>{avg_age}</div><div class='stat-label'>Average Age</div></div>", unsafe_allow_html=True)
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# PAGE: ADD STUDENT  — calls your add_student()
-# ═══════════════════════════════════════════════════════════════════════════════
+        st.markdown("<br>", unsafe_allow_html=True)
+
+        # Search / filter bar
+        col_search, col_filter = st.columns([3, 1])
+        with col_search:
+            search_term = st.text_input("🔎 Filter by name or course", placeholder="e.g. Data Science")
+        with col_filter:
+            sort_by = st.selectbox("Sort by", ["ID", "Name", "Age", "Course"])
+
+        # Apply filter & sort
+        filtered = {k: v for k, v in data.items()
+                    if search_term.lower() in v["name"].lower()
+                    or search_term.lower() in v["course"].lower()}
+
+        sort_map = {"ID": lambda x: x[0], "Name": lambda x: x[1]["name"],
+                    "Age": lambda x: x[1]["age"], "Course": lambda x: x[1]["course"]}
+        filtered = dict(sorted(filtered.items(), key=sort_map[sort_by]))
+
+        st.markdown(f"<p style='color:#555;font-size:0.78rem;font-family:Space Mono,monospace;'>{len(filtered)} record(s)</p>", unsafe_allow_html=True)
+
+        for sid, info in filtered.items():
+            st.markdown(f"""
+            <div class='card'>
+                <div class='card-id'>Student ID · {sid}</div>
+                <div class='card-name'>{info['name']}</div>
+                <div class='card-meta'>Age: {info['age']} &nbsp;|&nbsp; Course: {info['course']}</div>
+            </div>
+            """, unsafe_allow_html=True)
+
+# ══════════════════════════════════════════════════════════════════════════════
+# PAGE: ADD STUDENT
+# ══════════════════════════════════════════════════════════════════════════════
 elif page == "➕ Add Student":
-    st.markdown("## ➕ Add Student")
-    st.divider()
+    st.markdown("## Add New Student")
 
     with st.form("add_form", clear_on_submit=True):
-        name   = st.text_input("Full Name", placeholder="e.g. Rohan Sharma")
         col1, col2 = st.columns(2)
-        age    = col1.number_input("Age", min_value=5, max_value=100, step=1, value=18)
-        course = col2.text_input("Course", placeholder="e.g. Computer Science")
-        submitted = st.form_submit_button("🎓 Enroll Student", use_container_width=True)
+        with col1:
+            name = st.text_input("Full Name", placeholder="e.g. Aryan Sharma")
+            age  = st.number_input("Age", min_value=1, max_value=120, value=18)
+        with col2:
+            course = st.text_input("Course", placeholder="e.g. B.Tech CSE")
+
+        submitted = st.form_submit_button("➕ Enroll Student")
 
     if submitted:
-        result = add_student(name, int(age), course)   # ← YOUR function
-        st.success(f"✅ {result}")
+        if not name.strip() or not course.strip():
+            st.error("Name and Course cannot be empty.")
+        else:
+            sid = next_id()
+            st.session_state.students[sid] = {
+                "name": name.strip(),
+                "age": int(age),
+                "course": course.strip(),
+            }
+            st.session_state.code_id += 1
+            persist()
+            st.success(f"✅ **{name}** enrolled successfully! Student ID: **{sid}**")
 
-
-# ═══════════════════════════════════════════════════════════════════════════════
-# PAGE: SEARCH STUDENT  — calls your search_student()
-# ═══════════════════════════════════════════════════════════════════════════════
+# ══════════════════════════════════════════════════════════════════════════════
+# PAGE: SEARCH
+# ══════════════════════════════════════════════════════════════════════════════
 elif page == "🔍 Search Student":
-    st.markdown("## 🔍 Search Student")
-    st.divider()
+    st.markdown("## Search Student")
 
-    sid = st.number_input("Student ID", min_value=1, step=1, value=1)
-
-    if st.button("Search"):
-        result = search_student(int(sid))              # ← YOUR function
-        if "NOT FOUND" in result.upper():
-            st.error(f"❌ {result}")
+    sid = st.number_input("Enter Student ID", min_value=1, step=1, value=1)
+    if st.button("🔍 Search"):
+        data = students()
+        if sid in data:
+            info = data[sid]
+            st.markdown(f"""
+            <div class='card'>
+                <div class='card-id'>Student ID · {sid}</div>
+                <div class='card-name'>{info['name']}</div>
+                <div class='card-meta'>Age: {info['age']} &nbsp;|&nbsp; Course: {info['course']}</div>
+            </div>
+            """, unsafe_allow_html=True)
         else:
-            st.success(f"✅ {result}")
+            st.warning(f"No student found with ID **{sid}**.")
 
+# ══════════════════════════════════════════════════════════════════════════════
+# PAGE: UPDATE
+# ══════════════════════════════════════════════════════════════════════════════
+elif page == "✏️ Update Student":
+    st.markdown("## Update Student")
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# PAGE: UPDATE RECORD  — calls your update_student()
-# ═══════════════════════════════════════════════════════════════════════════════
-elif page == "✏️ Update Record":
-    st.markdown("## ✏️ Update Record")
-    st.divider()
+    data = students()
+    if not data:
+        st.info("No students to update.")
+    else:
+        sid = st.number_input("Enter Student ID to update", min_value=1, step=1, value=1)
 
-    sid = st.number_input("Student ID to update", min_value=1, step=1, value=1)
+        if sid in data:
+            existing = data[sid]
+            st.markdown(f"<p style='color:#666;font-family:Space Mono,monospace;font-size:0.78rem;'>Current: {existing['name']} · Age {existing['age']} · {existing['course']}</p>", unsafe_allow_html=True)
 
-    if st.button("📥 Load Student"):
-        if int(sid) in student:
-            st.session_state["upd_data"] = {"id": int(sid), **student[int(sid)]}
+            with st.form("update_form"):
+                col1, col2 = st.columns(2)
+                with col1:
+                    new_name = st.text_input("New Name", value=existing["name"])
+                    new_age  = st.number_input("New Age", min_value=1, max_value=120, value=existing["age"])
+                with col2:
+                    new_course = st.text_input("New Course", value=existing["course"])
+
+                submitted = st.form_submit_button("✏️ Update")
+
+            if submitted:
+                if not new_name.strip() or not new_course.strip():
+                    st.error("Name and Course cannot be empty.")
+                else:
+                    st.session_state.students[sid] = {
+                        "name": new_name.strip(),
+                        "age": int(new_age),
+                        "course": new_course.strip(),
+                    }
+                    persist()
+                    st.success(f"✅ Student **{sid}** updated successfully!")
         else:
-            st.error(f"❌ No student found with ID #{int(sid)}")
+            st.warning(f"No student found with ID **{sid}**.")
 
-    if "upd_data" in st.session_state:
-        s = st.session_state["upd_data"]
-        st.markdown(f"**Editing ID #{s['id']}**")
-
-        with st.form("update_form"):
-            new_name   = st.text_input("Full Name", value=s["name"])
-            col1, col2 = st.columns(2)
-            new_age    = col1.number_input("Age", min_value=5, max_value=100, value=s["age"], step=1)
-            new_course = col2.text_input("Course", value=s["course"])
-            save_btn   = st.form_submit_button("💾 Save Changes", use_container_width=True)
-
-        if save_btn:
-            result = update_student(s["id"], new_name, int(new_age), new_course)  # ← YOUR function
-            st.success(f"✅ {result}")
-            del st.session_state["upd_data"]
-
-
-# ═══════════════════════════════════════════════════════════════════════════════
-# PAGE: REMOVE STUDENT  — calls your remove_student()
-# ═══════════════════════════════════════════════════════════════════════════════
+# ══════════════════════════════════════════════════════════════════════════════
+# PAGE: REMOVE
+# ══════════════════════════════════════════════════════════════════════════════
 elif page == "🗑️ Remove Student":
-    st.markdown("## 🗑️ Remove Student")
-    st.divider()
+    st.markdown("## Remove Student")
 
-    sid = st.number_input("Student ID", min_value=1, step=1, value=1)
+    data = students()
+    if not data:
+        st.info("No students to remove.")
+    else:
+        sid = st.number_input("Enter Student ID to remove", min_value=1, step=1, value=1)
 
-    if st.button("🔍 Verify Student"):
-        if int(sid) in student:
-            st.session_state["rm_data"] = {"id": int(sid), **student[int(sid)]}
+        if sid in data:
+            info = data[sid]
+            st.markdown(f"""
+            <div class='card'>
+                <div class='card-id'>Student ID · {sid}</div>
+                <div class='card-name'>{info['name']}</div>
+                <div class='card-meta'>Age: {info['age']} &nbsp;|&nbsp; Course: {info['course']}</div>
+            </div>
+            """, unsafe_allow_html=True)
+            st.warning("⚠️ This action is permanent and cannot be undone.")
+            if st.button("🗑️ Confirm Remove"):
+                del st.session_state.students[sid]
+                persist()
+                st.success(f"✅ Student **{sid}** removed successfully!")
+                st.rerun()
         else:
-            st.error(f"❌ No student found with ID #{int(sid)}")
-
-    if "rm_data" in st.session_state:
-        s = st.session_state["rm_data"]
-        st.warning(f"⚠️ Remove **{s['name']}** (ID #{s['id']}, {s['course']})? This cannot be undone.")
-
-        col1, col2 = st.columns([1, 5])
-        if col1.button("✅ Yes, Remove"):
-            result = remove_student(s["id"])           # ← YOUR function
-            st.success(f"✅ {result}")
-            del st.session_state["rm_data"]
-            st.rerun()
-        if col2.button("❌ Cancel"):
-            del st.session_state["rm_data"]
-            st.rerun()
+            st.warning(f"No student found with ID **{sid}**.")
