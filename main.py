@@ -3,71 +3,65 @@ code_id = 1
 
 
 
-def add_student():
+def add_student(name,age,course):
     try:
         global student , code_id
-        name = input("WHAT IS YOUR NAME ? \n")
-        age = int(input("WHAT IS YOUR AGE ? \n"))
-        course = input("IN WHICH COURSE YOU WANNA ENROLL ? \n")
         code_id += 1
         student[code_id] = {
             "name" : name,
             "age" : age, 
             "course" : course
         }
-        print("ADDED SUCCESSFULLY ")
+        return("ADDED SUCCESSFULLY ")
     except Exception as err:
-        print(f"YOU HAVE AN ERROR AS {err}")
+        return(f"YOU HAVE AN ERROR AS {err}")
 
 
-def remove_student():
+def remove_student(student_id):
     try:
-        student_id = int(input("WHAT IS YOUR STUDENT ID :- "))
+        #student_id = int(input("WHAT IS YOUR STUDENT ID :- "))
         if student_id in student:
             del student[student_id]
-            print("REMOVED SUCCESSFULLY")
+            return("REMOVED SUCCESSFULLY")
         else:
-            print("NO RESULT FOUND")
+            return("NO RESULT FOUND")
     except Exception as err:
-        print(f"YOU HAVE AN ERROR AS {err}")
+        return(f"YOU HAVE AN ERROR AS {err}")
 
 
 
-def search_student():
+def search_student(key_code_id):
     try:
-        key_code_id = int(input("WHICH KEY ID YOU WANNA SEE :- "))
+        #key_code_id = int(input("WHICH KEY ID YOU WANNA SEE :- "))
         if key_code_id in student:
-            print(f"{key_code_id} : {student[key_code_id]}")
+            return(f"{key_code_id} : {student[key_code_id]}")
         else:
-            print(f"{key_code_id} NOT FOUND IN STUDENT")
+            return(f"{key_code_id} NOT FOUND IN STUDENT")
     except Exception as err:
-        print(f"YOU GOT AN ERROR AS {err}")
+        return(f"YOU GOT AN ERROR AS {err}")
 
 def display_student():
     try:
         if len(student) > 0:
             for key , value in student.items():
-                print(f"{key} : {value}\n")
+                items = (f"{key} : {value}\n")
+                return items
         else:
-            print("NO RECORD FOUND")
+            return("NO RECORD FOUND")
     except Exception as err:
-        print(f"YOU HAVE AN ERROR AS {err}")
-def update_student():
+        return(f"YOU HAVE AN ERROR AS {err}")
+def update_student(student_id,new_name,new_age,new_course):
     try:
-        student_id = int(input("ENTRE THE STUDENT ID :- "))
+       # student_id = int(input("ENTRE THE STUDENT ID :- "))
         if student_id in student:
-
-            new_name = input("WHAT IS THE NEW NAME :- ")
-            new_age = input("WHAT IS THE NEW AGE :- ")
-            new_course = input("WHAT IS THE NEW COURSE :- ")
-        
             student[student_id]["name"] = new_name
             student[student_id]["age"] = new_age
             student[student_id]["course"] = new_course
+            return "UPDATED SUCCESSFULLY"
         else:
-            print("NOT FOUND ! ")
+            return("NOT FOUND ! ")
     except Exception as err:
-        print(f"YOU HAVE AN ERROR AS {err}")
+        return(f"YOU HAVE AN ERROR AS {err}")
 
 
 
@@ -80,18 +74,41 @@ while True:
     print("print 5 to update student:- ")
     print("print 6 to Exit :- ")
 
-    user_query = int(input("WHAT TASK YOU WANNA PERFORM :- "))
+
+    try:
+        user_query = int(input("WHAT TASK YOU WANNA PERFORM :- "))
+    except Exception as err:
+        print(f"YOU GOT AN ERROR AS {err}")
+
+        
 
     if user_query == 1:
-        add_student()
+        name = input("ENTER YOUR NAME:- ")
+        age = int(input("ENTER YOUR AGE:- "))
+        course = input("ENTER THE COURSE NAME:- ")
+        add = add_student(name,age,course)
+        print(add)
+
     elif user_query == 2:
-        remove_student()
+        student_id = int(input("WHAT IS YOUR STUDENT ID :- "))
+        remove = remove_student(student_id)
+        print(remove)
+
     elif user_query == 3:
-        search_student()
+        key_code_id = int(input("WHICH KEY ID YOU WANNA SEE :- "))
+        result = search_student(key_code_id)
+        print(result)
+
     elif user_query == 4:
-        display_student()
+        print(display_student())
+        
     elif user_query == 5:
-        update_student()
+        student_id = int(input("ENTRE THE STUDENT ID :- "))
+        new_name = input("ENTER NEW NAME:- ")
+        new_age = int(input("ENTER NEW AGE:- "))
+        new_course = input("ENTER NEW COURSE:- ")
+        upd = update_student(student_id,new_name,new_age,new_course)
+        print(upd)
     elif user_query == 6:
         print("THANKS FOR VISITING THIS PORTAL ! ")
         break
