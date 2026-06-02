@@ -28,12 +28,13 @@ def save_json():
 def add_student(name,age,course):
     try:
         global student , code_id
-        code_id += 1
         student[code_id] = {
             "name" : name,
             "age" : age, 
             "course" : course
         }
+        print(f"YOUR STUDENT ID IS {code_id}")
+        code_id += 1
         save_json()
         return("ADDED SUCCESSFULLY ")
     except Exception as err:
@@ -69,13 +70,16 @@ def search_student(key_code_id):
 def display_student():
     try:
         if len(student) > 0:
+            result = ""
             for key , value in student.items():
-                items = (f"{key} : {value}\n")
-                return items
+                result = (f"{key} : {value}\n")
+            return result
         else:
             return("NO RECORD FOUND")
     except Exception as err:
         return(f"YOU HAVE AN ERROR AS {err}")
+    
+
 def update_student(student_id,new_name,new_age,new_course):
     try:
        # student_id = int(input("ENTRE THE STUDENT ID :- "))
@@ -106,6 +110,7 @@ while True:
         user_query = int(input("WHAT TASK YOU WANNA PERFORM :- "))
     except Exception as err:
         print(f"YOU GOT AN ERROR AS {err}")
+        continue
 
         
 
@@ -115,6 +120,7 @@ while True:
         course = input("ENTER THE COURSE NAME:- ")
         add = add_student(name,age,course)
         print(add)
+        
 
     elif user_query == 2:
         student_id = int(input("WHAT IS YOUR STUDENT ID :- "))
